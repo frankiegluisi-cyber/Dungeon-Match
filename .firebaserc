@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "smurfy-voltage-fcjpc",
+    "production": "smurfy-voltage-fcjpc"
+  }
+}

@@ -123,9 +123,13 @@ class DungeonAudio {
     const semitones = Math.min(stepIndex, 14);
     const base = fever ? 392 : 311.13;
     const freq = base * Math.pow(2, semitones / 12);
-    this.tone(freq, freq * 1.03, 0.09, 'sine', 0.22);
-    if (fever) {
-      this.tone(freq * 1.5, freq * 1.54, 0.08, 'triangle', 0.12, 0.01);
+    this.tone(freq, freq * 1.03, 0.095, 'sine', 0.21);
+    // Subtle harmonic fifth shimmer as chain grows
+    if (stepIndex >= 2 || fever) {
+      this.tone(freq * 1.5, freq * 1.53, 0.08, 'triangle', fever ? 0.13 : 0.08, 0.01);
+    }
+    if (fever && stepIndex >= 4) {
+      this.tone(freq * 2, freq * 2.02, 0.09, 'sine', 0.08, 0.018);
     }
   }
 
@@ -134,8 +138,13 @@ class DungeonAudio {
   }
 
   public playSwordSlash(heavy = false): void {
-    this.noiseBurst(heavy ? 0.16 : 0.1, 1800, heavy ? 0.34 : 0.22);
-    this.tone(heavy ? 240 : 320, 95, heavy ? 0.18 : 0.12, 'sawtooth', heavy ? 0.28 : 0.2);
+    this.noiseBurst(heavy ? 0.18 : 0.11, heavy ? 2100 : 1800, heavy ? 0.35 : 0.22);
+    this.tone(heavy ? 260 : 330, 92, heavy ? 0.19 : 0.12, 'sawtooth', heavy ? 0.26 : 0.2);
+    if (heavy) {
+      // Sub-punch impact
+      this.tone(115, 44, 0.2, 'sine', 0.32, 0.01);
+      this.tone(660, 440, 0.1, 'triangle', 0.14, 0.015);
+    }
   }
 
   public playSkullCrunch(): void {
@@ -159,30 +168,39 @@ class DungeonAudio {
   }
 
   public playChestUnlock(): void {
-    this.tone(440, 554, 0.11, 'triangle', 0.22);
-    this.tone(554, 659, 0.11, 'triangle', 0.22, 0.08);
-    this.tone(659, 880, 0.22, 'sine', 0.25, 0.16);
+    this.noiseBurst(0.06, 1400, 0.16);
+    this.tone(440, 554.37, 0.12, 'triangle', 0.21, 0.02);
+    this.tone(554.37, 659.25, 0.12, 'triangle', 0.21, 0.09);
+    this.tone(659.25, 880, 0.24, 'sine', 0.25, 0.16);
+    this.tone(1318.5, 1325, 0.28, 'sine', 0.11, 0.2);
   }
 
   public playSkillBlast(skillId: SkillId): void {
     if (skillId === 'fireball') {
-      this.noiseBurst(0.28, 520, 0.36);
-      this.tone(190, 58, 0.28, 'sawtooth', 0.28);
+      this.noiseBurst(0.3, 520, 0.36);
+      this.tone(190, 54, 0.3, 'sawtooth', 0.28);
+      this.tone(110, 40, 0.26, 'sine', 0.32, 0.015);
+      this.tone(380, 180, 0.18, 'triangle', 0.14, 0.03);
     } else if (skillId === 'frost') {
+      this.noiseBurst(0.18, 3200, 0.14);
       this.tone(980, 440, 0.22, 'sine', 0.22);
       this.tone(1320, 780, 0.24, 'triangle', 0.18, 0.04);
+      this.tone(1760, 1480, 0.22, 'sine', 0.11, 0.08);
     } else {
-      this.noiseBurst(0.14, 2400, 0.28);
-      this.tone(820, 260, 0.16, 'sawtooth', 0.24);
-      this.tone(1040, 340, 0.16, 'square', 0.16, 0.06);
+      this.noiseBurst(0.16, 2600, 0.28);
+      this.tone(820, 240, 0.17, 'sawtooth', 0.24);
+      this.tone(1040, 340, 0.16, 'square', 0.16, 0.05);
+      this.tone(130, 48, 0.18, 'sine', 0.26, 0.02);
     }
   }
 
   public playFeverIgnite(): void {
     const notes = [440, 554.37, 659.25, 880];
     notes.forEach((n, idx) => {
-      this.tone(n, n * 1.02, 0.16, 'triangle', 0.22, idx * 0.06);
+      this.tone(n, n * 1.02, 0.18, 'triangle', 0.21, idx * 0.055);
+      this.tone(n * 1.5, n * 1.51, 0.15, 'sine', 0.1, idx * 0.055 + 0.02);
     });
+    this.tone(110, 146.8, 0.28, 'sine', 0.22);
   }
 
   public playBossSlam(): void {

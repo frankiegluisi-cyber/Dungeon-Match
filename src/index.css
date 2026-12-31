@@ -96,92 +96,309 @@ dialog::backdrop {
 
 /* Torchlit ambient glow (static fallback + subtle animation when motion allowed) */
 .dungeon-backdrop {
+  position: relative;
   background:
-    radial-gradient(circle at 50% 0%, rgba(244, 184, 65, 0.14), transparent 55%),
-    radial-gradient(circle at 15% 85%, rgba(224, 82, 82, 0.08), transparent 45%),
-    radial-gradient(circle at 85% 85%, rgba(79, 168, 232, 0.08), transparent 45%),
+    radial-gradient(ellipse 75% 42% at 50% -4%, rgba(244, 184, 65, 0.16), transparent 62%),
+    radial-gradient(circle at 12% 18%, rgba(239, 108, 59, 0.11), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(244, 184, 65, 0.1), transparent 42%),
+    radial-gradient(circle at 15% 88%, rgba(224, 82, 82, 0.08), transparent 46%),
+    radial-gradient(circle at 85% 88%, rgba(79, 168, 232, 0.08), transparent 46%),
     var(--bg-obsidian);
+}
+
+.dungeon-vignette {
+  background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(5, 3, 2, 0.62) 100%);
+}
+
+/* Gilded-stone panel & tile bevel depth */
+.stone-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 160, 0.12),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 10px 28px rgba(0, 0, 0, 0.52);
+}
+
+.tile-bevel {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 240, 200, 0.2),
+    inset 0 -2.5px 0 rgba(0, 0, 0, 0.52),
+    0 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Hitstop micro-freeze target */
+[data-hitstop="true"] .hitstop-target {
+  animation-play-state: paused !important;
+  filter: brightness(1.08) contrast(1.05);
+}
+
+@keyframes torchFlicker {
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  33% {
+    opacity: 0.72;
+    transform: scale(1.05) translate3d(2px, -3px, 0);
+  }
+  66% {
+    opacity: 0.46;
+    transform: scale(0.97) translate3d(-2px, 2px, 0);
+  }
+}
+
+@keyframes emberFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--ember-dx, 14px), -140px, 0) scale(0.25);
+    opacity: 0;
+  }
 }
 
 @keyframes relicPulse {
   0%,
   100% {
     transform: scale(1);
-    opacity: 0.92;
+    opacity: 0.94;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes relicSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tileIdleSpecial {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes tileLinkPop {
+  0% {
+    transform: scale(0.86) rotate(var(--link-tilt, 0deg));
+  }
+  55% {
+    transform: scale(1.06) rotate(calc(var(--link-tilt, 0deg) * -0.5));
+  }
+  100% {
+    transform: scale(0.94) rotate(0deg);
+  }
+}
+
+@keyframes urgencyPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(224, 82, 82, 0.55);
   }
   50% {
     transform: scale(1.06);
-    opacity: 1;
+    box-shadow: 0 0 10px 2px rgba(224, 82, 82, 0.7);
+  }
+}
+
+@keyframes skillReadyGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(244, 184, 65, 0.22), inset 0 1px 0 rgba(255, 240, 200, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 217, 125, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.35);
+  }
+}
+
+@keyframes feverPillPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(244, 184, 65, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 217, 125, 0.65);
   }
 }
 
 @keyframes heroMarch {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(0px) scaleY(1);
   }
   50% {
-    transform: translateY(-2.5px);
+    transform: translateY(-2.5px) scaleY(1.02);
+  }
+}
+
+@keyframes enemyBreathe {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.025, 0.985);
   }
 }
 
 @keyframes heroSlash {
   0% {
-    transform: translateX(0px) scale(1);
+    transform: translateX(0px) scale(1) rotate(0deg);
   }
-  40% {
-    transform: translateX(12px) scale(1.08);
+  35% {
+    transform: translateX(14px) scale(1.1) rotate(4deg);
+  }
+  100% {
+    transform: translateX(0px) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes heroHurt {
+  0% {
+    transform: translateX(0px) scale(1);
+    filter: none;
+  }
+  25% {
+    transform: translateX(-8px) scale(0.95) rotate(-5deg);
+    filter: drop-shadow(0 0 10px rgba(224, 82, 82, 0.95)) brightness(1.35) saturate(1.8);
+  }
+  65% {
+    transform: translateX(3px) scale(0.98);
+    filter: drop-shadow(0 0 6px rgba(224, 82, 82, 0.6));
   }
   100% {
     transform: translateX(0px) scale(1);
+    filter: none;
   }
 }
 
 @keyframes enemyHit {
   0% {
-    transform: translateX(0px);
-    opacity: 1;
+    transform: translateX(0px) scale(1);
+    filter: none;
   }
-  30% {
-    transform: translateX(6px);
-    opacity: 0.72;
+  25% {
+    transform: translateX(9px) scale(0.94) rotate(4deg);
+    filter: brightness(2.1) drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
+  }
+  65% {
+    transform: translateX(-3px) scale(1.02);
+    filter: brightness(1.2);
   }
   100% {
-    transform: translateX(0px);
-    opacity: 1;
+    transform: translateX(0px) scale(1);
+    filter: none;
   }
 }
 
-@keyframes boardShake {
+@keyframes slashArcSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.6) rotate(-18deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(4px) scale(1.12) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(14px) scale(1.2) rotate(12deg);
+  }
+}
+
+@keyframes boardShakeLight {
   0%,
   100% {
     transform: translate3d(0, 0, 0);
   }
   20% {
-    transform: translate3d(-4px, 2px, 0);
+    transform: translate3d(-3px, 1.5px, 0);
   }
-  40% {
-    transform: translate3d(4px, -2px, 0);
+  45% {
+    transform: translate3d(3px, -1.5px, 0);
+  }
+  70% {
+    transform: translate3d(-2px, -1px, 0);
+  }
+  85% {
+    transform: translate3d(2px, 1px, 0);
+  }
+}
+
+@keyframes boardShakeHeavy {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate3d(-7px, 3px, 0) rotate(-0.6deg);
+  }
+  30% {
+    transform: translate3d(7px, -4px, 0) rotate(0.55deg);
+  }
+  45% {
+    transform: translate3d(-6px, -2px, 0) rotate(-0.4deg);
   }
   60% {
-    transform: translate3d(-3px, -1px, 0);
+    transform: translate3d(5px, 3px, 0) rotate(0.35deg);
   }
-  80% {
-    transform: translate3d(3px, 1px, 0);
+  78% {
+    transform: translate3d(-3px, 1px, 0) rotate(-0.15deg);
   }
 }
 
 @keyframes popFloat {
   0% {
-    transform: translate(-50%, 0px) scale(0.85);
+    transform: translate(-50%, 0px) scale(0.84);
     opacity: 0;
   }
   20% {
-    transform: translate(-50%, -8px) scale(1.05);
+    transform: translate(-50%, -9px) scale(1.06);
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, -30px) scale(0.95);
+    transform: translate(-50%, -32px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes comboBannerPop {
+  0% {
+    transform: translate(-50%, 6px) scale(0.55);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -4px) scale(1.12);
+    opacity: 1;
+  }
+  34% {
+    transform: translate(-50%, -6px) scale(1);
+    opacity: 1;
+  }
+  78% {
+    transform: translate(-50%, -14px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -26px) scale(0.94);
     opacity: 0;
   }
 }
@@ -197,24 +414,72 @@ dialog::backdrop {
   }
 }
 
+.ember-mote {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .torch-glow-left {
+    animation: torchFlicker 4.8s ease-in-out infinite;
+  }
+  .torch-glow-right {
+    animation: torchFlicker 5.6s ease-in-out 1.4s infinite;
+  }
+  .ember-mote {
+    display: block;
+    animation: emberFloat var(--ember-dur, 7s) linear var(--ember-delay, 0s) infinite;
+  }
   .anim-relic-pulse {
     animation: relicPulse 1.8s ease-in-out infinite;
   }
+  .anim-relic-spin {
+    animation: relicSpin 9s linear infinite;
+  }
+  .anim-tile-idle-special {
+    animation: tileIdleSpecial 2.8s ease-in-out infinite;
+  }
+  .anim-tile-link {
+    animation: tileLinkPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation-timing-function: linear(0, 0.22 14%, 0.72 30%, 1.12 50%, 0.96 72%, 1.02 86%, 1);
+  }
+  .anim-urgency-pulse {
+    animation: urgencyPulse 1.2s ease-in-out infinite;
+  }
+  .anim-skill-ready {
+    animation: skillReadyGlow 1.9s ease-in-out infinite;
+  }
+  .anim-fever-pill {
+    animation: feverPillPulse 1.4s ease-in-out infinite;
+  }
   .anim-hero-march {
-    animation: heroMarch 0.9s ease-in-out infinite;
+    animation: heroMarch 0.95s ease-in-out infinite;
+  }
+  .anim-enemy-breathe {
+    animation: enemyBreathe 1.45s ease-in-out infinite;
   }
   .anim-hero-slash {
     animation: heroSlash 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .anim-hero-hurt {
+    animation: heroHurt 0.36s ease-out;
+  }
   .anim-enemy-hit {
     animation: enemyHit 0.32s ease-out;
   }
-  .anim-board-shake {
-    animation: boardShake 0.28s ease-out;
+  .anim-slash-arc {
+    animation: slashArcSweep 0.28s ease-out forwards;
+  }
+  .anim-board-shake-light {
+    animation: boardShakeLight 0.22s ease-out;
+  }
+  .anim-board-shake-heavy {
+    animation: boardShakeHeavy 0.34s ease-out;
   }
   .anim-pop-float {
     animation: popFloat 0.9s ease-out forwards;
+  }
+  .anim-combo-banner {
+    animation: comboBannerPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   .anim-tile-pop {
     animation: tilePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);

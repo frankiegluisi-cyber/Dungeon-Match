@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   ACHIEVEMENTS,
   CAMP_UPGRADE_DEFS,
+  GEAR_NAMES,
   GEAR_PERK_POOL,
   GRID_SIZE,
   SKILL_DEFS,
@@ -10,6 +11,7 @@ import {
 } from './config.ts';
 import { createDailyRng, DAILY_MODIFIERS, getDailyModifier } from './daily.ts';
 import {
+  applyLootChoice,
   areAdjacent,
   canLinkTile,
   castSkill,
@@ -257,3 +259,72 @@ test('zero percent signs in all user-facing config and generated loot', () => {
     assert.equal(text.includes('%'), false, `Unexpected % in UI copy: ${text}`);
   }
 });
+
+test('Ember prefix is capitalized and applyLootChoice equip resets lastSfxEvents', () => {
+  assert.equal(GEAR_NAMES.ring.prefixes.Epic.includes('Ember'), true);
+  assert.equal(GEAR_NAMES.ring.prefixes.Epic.includes('ember'), false);
+
+  const save = createDefaultSave();
+  const state = createNewRun(save, { rng: () => 0.4 });
+  state.phase = 'loot';
+  state.lastSfxEvents = ['slash_heavy', 'chest'];
+  state.pendingLoot = {
+    id: 'test_ring',
+    name: 'Ember Ring',
+    slot: 'ring',
+    rarity: 'Epic',
+    power: 4,
+    armor: 1,
+    hearts: 5,
+    perks: ['More Gold'],
+  };
+
+  const res = applyLootChoice(state, save, 'equip');
+  assert.deepEqual(res.state.lastSfxEvents, ['shield']);
+  assert.equal(res.state.phase, 'playing');
+  assert.equal(res.state.pendingLoot, null);
+});
+
+test('chest chain skips end-of-turn ticks and preserves pendingLoot on same-turn enemy defeat', () => {
+  const save = createDefaultSave();
+  const state = createNewRun(save, { rng: () => 0.5 });
+  state.board = makeUniformBoard('chest');
+  state.enemy.hp = 10;
+  state.enemy.countdown = 1;
+  const hpBefore = state.hp;
+
+  const afterChest = resolveChain(
+    state,
+    [
+      { row: 0, col: 0 },
+      { row: 0, col: 1 },
+      { row: 0, col: 2 },
+    ],
+    save,
+    () => 0.5
+  );
+  assert.equal(afterChest.phase, 'loot');
+  assert.ok(afterChest.pendingLoot);
+  // Enemy countdown should not tick down and deal damage when loot phase triggers
+  assert.equal(afterChest.enemy.countdown, 1);
+  assert.equal(afterChest.hp, hpBefore);
+});
+
+test('castSkill sets heroAction/enemyAction and lightning clears hazards and cracks adjacent ice', () => {
+  const save = createDefaultSave();
+  let state = createNewRun(save, { rng: () => 0.3 });
+  state.board = makeUniformBoard('coin');
+  state.board[1][1] = makeTile(1, 1, 'skull', { hazard: { kind: 'bomb', turnsLeft: 1 } });
+  state.board[1][2] = makeTile(1, 2, 'coin', { hazard: { kind: 'ice' } });
+  state.skills.lightning.mana = state.skills.lightning.maxMana;
+  state.skills.lightning.ready = true;
+  state.enemy.hp = 100;
+
+  state = castSkill(state, 'lightning', save, () => 0.3);
+  assert.equal(state.heroAction, 'slash');
+  assert.equal(state.enemyAction, 'hit');
+  assert.equal(state.hitstopMs, 75);
+  // Adjacent ice at (1,2) should be cracked
+  assert.equal(state.board[1][2].hazard, undefined);
+});
+

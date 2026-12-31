@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #120e0b;
+  --bg-stone: #1d1611;
+  --bg-stone-raised: #281f18;
+  --border-stone: #3d2e22;
+  --gold-primary: #f4b841;
+  --gold-bright: #ffd97d;
+  --crimson: #e05252;
+  --cobalt: #4fa8e8;
+  --emerald: #46c47e;
+  --text-parchment: #f7eedc;
+  --text-muted: #b8a58e;
+  --target-size: 44px;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-obsidian);
+    color: var(--text-parchment);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :where(button, [role="button"]) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+    touch-action: manipulation;
+  }
+}
+
+.font-display {
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(94vw, 32rem);
+  max-height: min(90dvh, 44rem);
+  border: 1px solid var(--border-stone);
+  border-radius: 1rem;
+  background: var(--bg-stone);
+  color: var(--text-parchment);
+  padding: 0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(244, 184, 65, 0.14);
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(10, 7, 5, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+/* Safe-area helpers */
+.safe-pad-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+}
+
+.safe-pad-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.safe-pad-x {
+  padding-left: max(0.625rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.625rem, env(safe-area-inset-right, 0px));
+}
+
+/* Torchlit ambient glow (static fallback + subtle animation when motion allowed) */
+.dungeon-backdrop {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(244, 184, 65, 0.14), transparent 55%),
+    radial-gradient(circle at 15% 85%, rgba(224, 82, 82, 0.08), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(79, 168, 232, 0.08), transparent 45%),
+    var(--bg-obsidian);
+}
+
+@keyframes relicPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes heroMarch {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes heroSlash {
+  0% {
+    transform: translateX(0px) scale(1);
+  }
+  40% {
+    transform: translateX(12px) scale(1.08);
+  }
+  100% {
+    transform: translateX(0px) scale(1);
+  }
+}
+
+@keyframes enemyHit {
+  0% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+  30% {
+    transform: translateX(6px);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+}
+
+@keyframes boardShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-4px, 2px, 0);
+  }
+  40% {
+    transform: translate3d(4px, -2px, 0);
+  }
+  60% {
+    transform: translate3d(-3px, -1px, 0);
+  }
+  80% {
+    transform: translate3d(3px, 1px, 0);
+  }
+}
+
+@keyframes popFloat {
+  0% {
+    transform: translate(-50%, 0px) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -8px) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -30px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes tilePopIn {
+  0% {
+    transform: scale(0.76);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-relic-pulse {
+    animation: relicPulse 1.8s ease-in-out infinite;
+  }
+  .anim-hero-march {
+    animation: heroMarch 0.9s ease-in-out infinite;
+  }
+  .anim-hero-slash {
+    animation: heroSlash 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .anim-enemy-hit {
+    animation: enemyHit 0.32s ease-out;
+  }
+  .anim-board-shake {
+    animation: boardShake 0.28s ease-out;
+  }
+  .anim-pop-float {
+    animation: popFloat 0.9s ease-out forwards;
+  }
+  .anim-tile-pop {
+    animation: tilePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}

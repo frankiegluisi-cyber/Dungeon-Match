@@ -138,14 +138,8 @@ export const Overlays: React.FC<OverlaysProps> = ({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: closedByProp } as Record<string, string>)}
-      className="stone-panel w-full overflow-hidden border-[#4a3728]"
+      className="w-full"
     >
-      {/* Gilded top accent trim */}
-      <div
-        className="h-1 w-full shrink-0 bg-gradient-to-r from-[#8f5c0d] via-[#ffd97d] to-[#8f5c0d]"
-        aria-hidden="true"
-      />
-
       {/* LOOT DROP COMPARISON MODAL */}
       {openModal === 'loot' && pendingLoot && (
         <div className="flex flex-col gap-4 p-4 sm:p-5 overflow-y-auto">
@@ -159,7 +153,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
               </h1>
             </div>
             <span
-              className={`rounded-full border px-2.5 py-1 text-xs font-bold shadow-sm ${RARITY_STYLE[pendingLoot.rarity].border} ${RARITY_STYLE[pendingLoot.rarity].bg} ${RARITY_STYLE[pendingLoot.rarity].text}`}
+              className={`rounded-full border px-2.5 py-1 text-xs font-bold ${RARITY_STYLE[pendingLoot.rarity].border} ${RARITY_STYLE[pendingLoot.rarity].bg} ${RARITY_STYLE[pendingLoot.rarity].text}`}
             >
               {pendingLoot.rarity} {SLOT_LABELS[pendingLoot.slot]}
             </span>
@@ -167,9 +161,9 @@ export const Overlays: React.FC<OverlaysProps> = ({
 
           {/* Stat Deltas vs Equipped */}
           <div
-            className={`tile-bevel rounded-xl border-2 p-3.5 ${RARITY_STYLE[pendingLoot.rarity].border} ${RARITY_STYLE[pendingLoot.rarity].bg}`}
+            className={`rounded-xl border-2 p-3.5 ${RARITY_STYLE[pendingLoot.rarity].border} ${RARITY_STYLE[pendingLoot.rarity].bg}`}
           >
-            <div className="mb-2 text-xs font-semibold text-[#c7b59e]">
+            <div className="mb-2 text-xs font-semibold text-[#b8a58e]">
               Compared to equipped {save.equipped[pendingLoot.slot].name}:
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -179,7 +173,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
                 return (
                   <div
                     key={delta.stat}
-                    className="flex flex-col items-center rounded-lg border border-[#4a3728] bg-[#120e0b]/85 px-2 py-2 shadow-inner"
+                    className="flex flex-col items-center rounded-lg border border-[#3d2e22] bg-[#120e0b]/80 px-2 py-2"
                   >
                     <span className="text-[11px] text-[#b8a58e]">{delta.stat}</span>
                     <span
@@ -203,7 +197,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
               {pendingLoot.perks.map((perk) => (
                 <span
                   key={perk}
-                  className="rounded-md border border-[#f4b841]/45 bg-[#120e0b]/90 px-2.5 py-1 text-xs font-semibold text-[#ffd97d]"
+                  className="rounded-md border border-[#f4b841]/40 bg-[#120e0b]/90 px-2.5 py-1 text-xs font-semibold text-[#ffd97d]"
                 >
                   {perk}
                 </span>
@@ -217,14 +211,14 @@ export const Overlays: React.FC<OverlaysProps> = ({
               type="button"
               autoFocus
               onClick={() => onLootChoice('equip')}
-              className="tile-bevel min-h-12 rounded-xl border border-[#fff2b2]/50 bg-gradient-to-b from-[#ffd97d] to-[#e09e24] px-4 py-3 font-extrabold text-[#120e0b] shadow-md transition-all hover:brightness-105 active:scale-[0.98]"
+              className="min-h-12 rounded-xl bg-[#f4b841] px-4 py-3 font-bold text-[#120e0b] shadow-md transition-colors hover:bg-[#ffd97d] active:scale-[0.98]"
             >
               Equip
             </button>
             <button
               type="button"
               onClick={() => onLootChoice('scrap')}
-              className="tile-bevel min-h-12 rounded-xl border border-[#4a3728] bg-[#281f18] px-4 py-3 font-bold text-[#ffd97d] transition-colors hover:border-[#f4b841]/60 hover:bg-[#33271e] active:scale-[0.98]"
+              className="min-h-12 rounded-xl border border-[#3d2e22] bg-[#281f18] px-4 py-3 font-bold text-[#ffd97d] transition-colors hover:border-[#f4b841]/60 hover:bg-[#33271e] active:scale-[0.98]"
             >
               Scrap for {SCRAP_VALUE[pendingLoot.rarity]} Gold
             </button>
@@ -235,7 +229,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
       {/* CAMP & GEAR DRAWER MODAL */}
       {openModal === 'camp' && (
         <div className="flex flex-col gap-4 p-4 sm:p-5 overflow-y-auto">
-          <div className="flex items-center justify-between gap-2 border-b border-[#4a3728] pb-3">
+          <div className="flex items-center justify-between gap-2 border-b border-[#3d2e22] pb-3">
             <div>
               <h1 id={titleId} className="font-display text-xl font-bold text-[#ffd97d]">
                 Camp &amp; Gear
@@ -248,7 +242,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
               type="button"
               autoFocus
               onClick={onClose}
-              className="tile-bevel min-h-11 rounded-lg border border-[#4a3728] bg-[#281f18] px-3.5 py-2 text-sm font-semibold text-[#f7eedc] hover:border-[#f4b841]/60"
+              className="min-h-11 rounded-lg border border-[#3d2e22] bg-[#281f18] px-3.5 py-2 text-sm font-semibold text-[#f7eedc] hover:border-[#f4b841]/60"
             >
               Close
             </button>
@@ -361,7 +355,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
       {/* DAILY RELIC RUN MODAL */}
       {openModal === 'daily' && (
         <div className="flex flex-col gap-4 p-4 sm:p-5 overflow-y-auto">
-          <div className="flex items-center justify-between gap-2 border-b border-[#4a3728] pb-3">
+          <div className="flex items-center justify-between gap-2 border-b border-[#3d2e22] pb-3">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#f4b841]">
                 Daily Seed • {dailyDateKey}
@@ -373,19 +367,19 @@ export const Overlays: React.FC<OverlaysProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="tile-bevel min-h-11 rounded-lg border border-[#4a3728] bg-[#281f18] px-3.5 py-2 text-sm font-semibold text-[#f7eedc] hover:border-[#f4b841]/60"
+              className="min-h-11 rounded-lg border border-[#3d2e22] bg-[#281f18] px-3.5 py-2 text-sm font-semibold text-[#f7eedc]"
             >
               Close
             </button>
           </div>
 
-          <div className="tile-bevel rounded-xl border border-[#f4b841]/45 bg-[#281f18] p-3.5">
+          <div className="rounded-xl border border-[#f4b841]/40 bg-[#281f18] p-3.5">
             <div className="text-sm font-bold text-[#ffd97d]">{dailyModifier.subtitle}</div>
             <p className="mt-1 text-sm text-[#d8c7b0]">{dailyModifier.description}</p>
           </div>
 
           {save.dailyBestByDate[dailyDateKey] && (
-            <div className="flex items-center justify-between rounded-xl border border-[#4a3728] bg-[#120e0b]/75 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center justify-between rounded-xl border border-[#3d2e22] bg-[#120e0b]/70 px-3.5 py-2.5 text-xs">
               <span className="text-[#b8a58e]">Today&apos;s Best</span>
               <span className="tabular-nums font-bold text-[#ffd97d]">
                 Floor {save.dailyBestByDate[dailyDateKey].bestFloor} •{' '}
@@ -398,7 +392,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
             type="button"
             autoFocus
             onClick={onStartDaily}
-            className="tile-bevel min-h-12 rounded-xl border border-[#fff2b2]/50 bg-gradient-to-b from-[#ffd97d] to-[#e09e24] px-4 py-3 font-extrabold text-[#120e0b] hover:brightness-105 active:scale-[0.98]"
+            className="min-h-12 rounded-xl bg-[#f4b841] px-4 py-3 font-bold text-[#120e0b] hover:bg-[#ffd97d] active:scale-[0.98]"
           >
             Start Daily Relic Run
           </button>
@@ -408,7 +402,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
       {/* ACHIEVEMENT BADGES MODAL */}
       {openModal === 'badges' && (
         <div className="flex flex-col gap-4 p-4 sm:p-5 overflow-y-auto">
-          <div className="flex items-center justify-between gap-2 border-b border-[#4a3728] pb-3">
+          <div className="flex items-center justify-between gap-2 border-b border-[#3d2e22] pb-3">
             <div>
               <h1 id={titleId} className="font-display text-xl font-bold text-[#ffd97d]">
                 Relic Badges
@@ -421,7 +415,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
               type="button"
               autoFocus
               onClick={onClose}
-              className="tile-bevel min-h-11 rounded-lg border border-[#4a3728] bg-[#281f18] px-3.5 py-2 text-sm font-semibold text-[#f7eedc] hover:border-[#f4b841]/60"
+              className="min-h-11 rounded-lg border border-[#3d2e22] bg-[#281f18] px-3.5 py-2 text-sm font-semibold text-[#f7eedc]"
             >
               Close
             </button>
@@ -433,7 +427,7 @@ export const Overlays: React.FC<OverlaysProps> = ({
               return (
                 <div
                   key={ach.id}
-                  className={`tile-bevel flex items-start gap-2.5 rounded-xl border p-2.5 ${
+                  className={`flex items-start gap-2.5 rounded-xl border p-2.5 ${
                     unlocked
                       ? 'border-[#f4b841]/60 bg-[#2a2012]'
                       : 'border-[#3d2e22] bg-[#16110d] opacity-70'
@@ -475,21 +469,21 @@ export const Overlays: React.FC<OverlaysProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="tile-bevel rounded-xl border border-[#4a3728] bg-[#281f18] p-3">
+            <div className="rounded-xl border border-[#3d2e22] bg-[#281f18] p-3">
               <div className="text-[11px] text-[#b8a58e]">Score</div>
               <div className="tabular-nums text-lg font-extrabold text-[#f7eedc]">{run.score}</div>
             </div>
-            <div className="tile-bevel rounded-xl border border-[#4a3728] bg-[#281f18] p-3">
+            <div className="rounded-xl border border-[#3d2e22] bg-[#281f18] p-3">
               <div className="text-[11px] text-[#b8a58e]">Gold Banked</div>
               <div className="tabular-nums text-lg font-extrabold text-[#ffd97d]">+{run.gold}g</div>
             </div>
-            <div className="tile-bevel rounded-xl border border-[#4a3728] bg-[#281f18] p-3">
+            <div className="rounded-xl border border-[#3d2e22] bg-[#281f18] p-3">
               <div className="text-[11px] text-[#b8a58e]">Bosses Slain</div>
               <div className="tabular-nums text-lg font-extrabold text-[#f7eedc]">
                 {run.stats.bossesSlain}
               </div>
             </div>
-            <div className="tile-bevel rounded-xl border border-[#4a3728] bg-[#281f18] p-3">
+            <div className="rounded-xl border border-[#3d2e22] bg-[#281f18] p-3">
               <div className="text-[11px] text-[#b8a58e]">Longest Chain</div>
               <div className="tabular-nums text-lg font-extrabold text-[#f7eedc]">
                 {run.stats.longestChain} tiles
@@ -502,14 +496,14 @@ export const Overlays: React.FC<OverlaysProps> = ({
               type="button"
               autoFocus
               onClick={onPlayAgain}
-              className="tile-bevel min-h-12 rounded-xl border border-[#fff2b2]/50 bg-gradient-to-b from-[#ffd97d] to-[#e09e24] px-4 py-3 font-extrabold text-[#120e0b] hover:brightness-105 active:scale-[0.98]"
+              className="min-h-12 rounded-xl bg-[#f4b841] px-4 py-3 font-bold text-[#120e0b] hover:bg-[#ffd97d]"
             >
               Play Again
             </button>
             <button
               type="button"
               onClick={onReturnToCamp}
-              className="tile-bevel min-h-12 rounded-xl border border-[#4a3728] bg-[#281f18] px-4 py-3 font-bold text-[#f7eedc] hover:border-[#f4b841]/60"
+              className="min-h-12 rounded-xl border border-[#3d2e22] bg-[#281f18] px-4 py-3 font-bold text-[#f7eedc] hover:border-[#f4b841]/60"
             >
               Return to Camp
             </button>

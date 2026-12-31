@@ -734,9 +734,7 @@ function handleEnemyDefeat(
   const defeated = state.enemy;
   if (defeated.kind === 'chest') {
     state.stats.chestsOpened += 1;
-    if (!state.pendingLoot) {
-      state.pendingLoot = rollLootItem(state.floor, save, rng);
-    }
+    state.pendingLoot = rollLootItem(state.floor, save, rng);
     state.phase = 'loot';
     sfx.push('chest');
   } else if (defeated.isBoss) {
@@ -747,9 +745,7 @@ function handleEnemyDefeat(
     state.gold += 30 + state.floor * 3;
     state.stats.goldEarned += 30 + state.floor * 3;
     state.score += 250 + state.floor * 40;
-    if (!state.pendingLoot) {
-      state.pendingLoot = rollLootItem(state.floor + 2, save, rng);
-    }
+    state.pendingLoot = rollLootItem(state.floor + 2, save, rng);
     state.phase = 'loot';
     sfx.push('victory');
     pops.push({ id: nextId('pop'), text: 'BOSS SLAIN!', tone: 'fever', area: 'strip' });
@@ -912,7 +908,7 @@ export function resolveChain(
   const goldMult = (inFever ? 2 : 1) * (state.dailyModifier?.id === 'treasure_rush' ? 2 : 1) * relicMult;
 
   state.stats.longestChain = Math.max(state.stats.longestChain, path.length);
-  state.hitstopMs = hasCharged ? 95 : path.length >= CHARGED_RELIC_THRESHOLD ? 75 : 0;
+  state.hitstopMs = hasCharged ? 95 : 0;
   state.shakeLevel = hasCharged ? 2 : path.length >= 5 ? 1 : 0;
   state.heroAction = 'idle';
   state.enemyAction = 'idle';
@@ -1080,7 +1076,7 @@ export function resolveChain(
   // Check enemy defeat before enemy ticks
   if (state.enemy.hp <= 0) {
     handleEnemyDefeat(state, save, rng, sfx, pops);
-  } else if (state.phase !== 'loot') {
+  } else {
     runEndOfTurnTicks(state, rng, sfx, pops);
   }
 
@@ -1109,8 +1105,6 @@ export function castSkill(
 
   const sfx: string[] = [`skill_${skillId}`];
   const pops: FloatingPop[] = [];
-  state.heroAction = 'slash';
-  state.enemyAction = 'hit';
 
   if (skillId === 'fireball') {
     // Find best 3x3 center with most skulls/hazards
@@ -1154,7 +1148,7 @@ export function castSkill(
     state.stats.damageDealt += dmg;
     state.score += dmg * 4;
     state.shakeLevel = 2;
-    state.hitstopMs = 85;
+    state.hitstopMs = 80;
     state.board = applyGravityAndRefill(state.board, clearedMask, state.floor, state.dailyModifier, rng);
     pops.push({ id: nextId('pop'), text: `FIREBALL -${dmg}`, tone: 'damage', area: 'strip' });
   } else if (skillId === 'frost') {
@@ -1173,7 +1167,6 @@ export function castSkill(
     state.stats.damageDealt += dmg;
     state.score += dmg * 3;
     state.shakeLevel = 1;
-    state.hitstopMs = 0;
     pops.push({ id: nextId('pop'), text: 'FROZEN 2 TURNS', tone: 'shield', area: 'strip' });
   } else {
     // Chain Lightning: zap up to 4 skulls + damage top enemy
@@ -1187,11 +1180,9 @@ export function castSkill(
     const targets = skulls.slice(0, 4);
     const clearedMask = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
     for (const t of targets) {
-      t.hazard = undefined;
       clearedMask[t.row][t.col] = true;
     }
     if (targets.length > 0) {
-      crackAdjacentIce(state.board, clearedMask);
       state.board = applyGravityAndRefill(state.board, clearedMask, state.floor, state.dailyModifier, rng);
     }
     const dmg = state.basePower * 2 + 6 + targets.length * 4;
@@ -1200,7 +1191,7 @@ export function castSkill(
     state.stats.damageDealt += dmg;
     state.score += dmg * 4;
     state.shakeLevel = 2;
-    state.hitstopMs = 75;
+    state.hitstopMs = 70;
     pops.push({ id: nextId('pop'), text: `BOLT -${dmg}`, tone: 'fever', area: 'strip' });
   }
 
@@ -1225,11 +1216,6 @@ export function applyLootChoice(
   const state: RunState = structuredClone(prevState);
   const save: SaveData = structuredClone(prevSave);
 
-  state.hitstopMs = 0;
-  state.shakeLevel = 0;
-  state.heroAction = 'idle';
-  state.enemyAction = 'idle';
-
   if (action === 'equip') {
     save.equipped[loot.slot] = loot;
     const hero = computeHeroStats(save);
@@ -1241,7 +1227,6 @@ export function applyLootChoice(
     state.feverTargetStreak = hero.feverTargetStreak;
     state.feverMinChain = hero.feverMinChain;
     state.pops = [{ id: nextId('pop'), text: `Equipped ${loot.name}`, tone: 'fever', area: 'strip' }];
-    state.lastSfxEvents = ['shield'];
   } else {
     const scrapMap: Record<Rarity, number> = {
       Common: 12,
